@@ -139,8 +139,8 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='c'||e.key==='u'||e.key==='s'))e.preventDefault();if(e.key==='F12')e.preventDefault()});
 setInterval(()=>{document.querySelectorAll('a,div,iframe,span').forEach(e=>{if(e.textContent.trim()==='Powered by Netlify'||e.textContent.includes('Powered by Netlify')){e.style.display='none';e.remove()}})},500);
 const c=document.getElementById('stars'),x=c.getContext('2d');let W,H,stars=[];
-function rs(){W=c.width=innerWidth;H=c.height=innerHeight;stars=[];for(let i=0;i<40;i++){stars.push({x:Math.random()*W,y:Math.random()*H,sp:Math.random()*2.5+2.5})}}rs();addEventListener('resize',rs);
-(function loop(){x.clearRect(0,0,W,H);x.font='22px Arial';stars.forEach(st=>{x.fillText('⭐️',st.x,st.y);st.y-=st.sp;if(st.y<-20){st.y=H+20;st.x=Math.random()*W}});requestAnimationFrame(loop)})();
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight;stars=[];for(let i=0;i<15;i++){stars.push({x:Math.random()*W,y:Math.random()*H,sp:Math.random()*1.5+1.5})}}rs();addEventListener('resize',rs);
+(function loop(){x.clearRect(0,0,W,H);x.font='18px Arial';stars.forEach(st=>{x.fillText('⭐️',st.x,st.y);st.y-=st.sp;if(st.y<-20){st.y=H+20;st.x=Math.random()*W}});requestAnimationFrame(loop)})();
 </script>
 </body>
 </html>
