@@ -9,6 +9,7 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Inter',sans-serif;background:#0a0000;color:#fff;overflow-x:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+canvas#snow{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 .wrap{position:relative;z-index:2;max-width:520px;margin:auto;padding:14px 14px 90px}
 .topbar{display:flex;justify-content:space-between;align-items:center;background:rgba(255,30,0,.15);border:1px solid #ff2d00;padding:10px 14px;border-radius:999px}
 .live{font-size:12px;background:#ff2d00;color:#fff;padding:5px 10px;border-radius:999px;font-weight:900;animation:blink 1.2s infinite}
@@ -50,15 +51,19 @@ footer{text-align:center;color:#ff9a7a;font-size:12px;margin-top:18px;line-heigh
 .float{position:fixed;left:14px;right:auto;bottom:14px;z-index:10;background:linear-gradient(90deg,#25D366,#00e676);color:#fff;text-decoration:none;padding:13px 18px;border-radius:999px;font-weight:900;box-shadow:0 0 20px #25D366}
 h2{font-family:'Orbitron';font-size:20px;color:#ffcc00;margin:6px 0 12px;text-shadow:0 0 15px #ff2d00}
 .badge{display:inline-block;background:#ffcc00;color:#000;font-size:11px;padding:4px 8px;border-radius:999px;font-weight:900}
-.bubble{position:fixed;z-index:99;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(150,220,255,.4) 40%, rgba(0,150,255,.15) 70%, transparent);box-shadow:inset 0 0 10px rgba(255,255,255,.8), 0 0 15px rgba(0,200,255,.6);animation:bubbleUp 1.2s ease-out forwards}
-@keyframes bubbleUp{0%{transform:translateY(0) scale(.5);opacity:1}100%{transform:translateY(-140px) scale(1.25);opacity:0}}
+.bubble{position:fixed;z-index:9999;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(150,220,255,.5) 45%, rgba(0,150,255,.2) 70%, transparent);box-shadow:inset 0 0 12px #fff, 0 0 18px #00d5ff;animation:bubbleUp 1s ease-out forwards}
+@keyframes bubbleUp{0%{transform:translateY(0) scale(.4);opacity:1}100%{transform:translateY(-130px) scale(1.3);opacity:0}}
+.xmas{margin:10px 0 0;text-align:center;background:linear-gradient(90deg,#ff0000,#00e676,#ffcc00,#ff0000);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;font-size:15px;letter-spacing:1px;animation:xmasGlow 2s linear infinite}
+@keyframes xmasGlow{to{background-position:200% center}}
 iframe[src*="netlify"],a[href*="netlify.com"],[class*="netlify-badge"],[id*="netlify-badge"]{display:none!important;visibility:hidden!important}
 </style>
 </head>
 <body oncontextmenu="return false">
 <canvas id="stars"></canvas>
+<canvas id="snow"></canvas>
 <div class="wrap">
 <div class="topbar"><b>🔥 KUSHAN STORE</b><span class="live">● ONLINE</span></div>
+<div class="xmas">🎄 MERRY CHRISTMAS 🎅 ❄️ CHRISTMAS OFFER ❄️</div>
 <div id="home" class="page active">
 <div class="hero"><div class="badge">🔥 FF STYLE • TRUSTED</div><h1>KUSHAN<span>STORE</span></h1><p>Top Up • Rank Up • Accounts • Panel<br>Fastest Delivery in Sri Lanka ⚡</p></div>
 <a class="btn btn-green" href="https://wa.me/94775604732?text=Hi%20Kushan%20Store">💬 WHATSAPP - 077 560 4732</a>
@@ -143,10 +148,13 @@ setInterval(()=>{document.querySelectorAll('a,div,iframe,span').forEach(e=>{if(e
 const c=document.getElementById('stars'),x=c.getContext('2d');let W,H,stars=[];
 function rs(){W=c.width=innerWidth;H=c.height=innerHeight;stars=[];for(let i=0;i<15;i++){stars.push({x:Math.random()*W,y:Math.random()*H,sp:Math.random()*1.5+1.5})}}rs();addEventListener('resize',rs);
 (function loop(){x.clearRect(0,0,W,H);x.font='18px Arial';stars.forEach(st=>{x.fillText('⭐️',st.x,st.y);st.y-=st.sp;if(st.y<-20){st.y=H+20;st.x=Math.random()*W}});requestAnimationFrame(loop)})();
-function popSound(){try{let a=new (window.AudioContext||window.webkitAudioContext)();let o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(600,a.currentTime);o.frequency.exponentialRampToValueAtTime(1200,a.currentTime+0.08);g.gain.setValueAtTime(0.15,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+0.12);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+0.12);}catch(e){}}
-function makeBubble(e){let x2=e.touches?e.touches[0].clientX:e.clientX;let y2=e.touches?e.touches[0].clientY:e.clientY;let size=Math.random()*30+20;let b=document.createElement('div');b.className='bubble';b.style.left=(x2-size/2)+'px';b.style.top=(y2-size/2)+'px';b.style.width=size+'px';b.style.height=size+'px';document.body.appendChild(b);popSound();setTimeout(()=>b.remove(),1200);}
-document.addEventListener('touchstart',makeBubble);
-document.addEventListener('click',makeBubble);
+let actx=null;
+function popSound(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();let o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(500,actx.currentTime);o.frequency.exponentialRampToValueAtTime(1100,actx.currentTime+0.09);g.gain.setValueAtTime(0.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.15);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+0.15);}catch(e){}}
+function makeBubble(e){let bx=e.clientX||(e.touches&&e.touches[0].clientX);let by=e.clientY||(e.touches&&e.touches[0].clientY);let s=Math.random()*30+25;let b=document.createElement('div');b.className='bubble';b.style.left=(bx-s/2)+'px';b.style.top=(by-s/2)+'px';b.style.width=s+'px';b.style.height=s+'px';document.body.appendChild(b);popSound();setTimeout(()=>b.remove(),1000);}
+document.addEventListener('pointerdown',makeBubble);
+const sc=document.getElementById('snow'),sx=sc.getContext('2d');let SW,SH,flakes=[];
+function rsSnow(){SW=sc.width=innerWidth;SH=sc.height=innerHeight;flakes=[];for(let i=0;i<80;i++){flakes.push({x:Math.random()*SW,y:Math.random()*SH,r:Math.random()*3+1.5,s:Math.random()*1.2+0.5,sw:Math.random()*1.5+0.5,ph:Math.random()*Math.PI*2})}}rsSnow();addEventListener('resize',rsSnow);
+(function snowLoop(){sx.clearRect(0,0,SW,SH);sx.fillStyle='rgba(255,255,255,.9)';sx.shadowColor='#fff';sx.shadowBlur=8;flakes.forEach(f=>{sx.beginPath();sx.arc(f.x,f.y,f.r,0,Math.PI*2);sx.fill();f.y+=f.s;f.ph+=0.02;f.x+=Math.sin(f.ph)*f.sw*0.5;if(f.y>SH+10){f.y=-10;f.x=Math.random()*SW}});requestAnimationFrame(snowLoop)})();
 </script>
 </body>
 </html>
