@@ -4,12 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KUSHAN STORE - FF STYLE</title>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;600;800;900&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Inter',sans-serif;background:#0a0000;color:#fff;overflow-x:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-canvas#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+canvas#bubbles{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 canvas#snow{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+canvas#introSnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#intro{position:fixed;inset:0;z-index:10000;background:linear-gradient(180deg,#0a1a3a,#0a2a5a,#04122e);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;transition:opacity .6s,visibility .6s}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+#intro .logo{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,#ffcc00,#ff6a00,#000);border:4px solid #ffcc00;display:flex;align-items:center;justify-content:center;font-family:'Orbitron';font-weight:900;font-size:30px;line-height:1.1;box-shadow:0 0 50px #ffcc00,0 0 100px rgba(255,204,0,.6);position:relative;z-index:3;text-shadow:0 2px 0 #000}
+#intro h1{font-family:'Great Vibes',cursive;font-size:78px;line-height:.9;color:#fff;text-shadow:0 0 15px #fff,0 0 35px #00d5ff,0 0 60px #00d5ff;margin:22px 0 10px;position:relative;z-index:3;font-weight:400}
+#intro p{letter-spacing:4px;font-size:11px;color:#bfe6ff;position:relative;z-index:3}
+#skipBtn{position:absolute;bottom:28px;right:18px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.6);color:#fff;padding:10px 22px;border-radius:999px;font-weight:800;letter-spacing:1px;cursor:pointer;z-index:4}
+#skipBtn:active{transform:scale(.95)}
 .wrap{position:relative;z-index:2;max-width:520px;margin:auto;padding:14px 14px 90px}
 .topbar{display:flex;justify-content:space-between;align-items:center;background:rgba(255,30,0,.15);border:1px solid #ff2d00;padding:10px 14px;border-radius:999px}
 .live{font-size:12px;background:#ff2d00;color:#fff;padding:5px 10px;border-radius:999px;font-weight:900;animation:blink 1.2s infinite}
@@ -51,7 +59,7 @@ footer{text-align:center;color:#ff9a7a;font-size:12px;margin-top:18px;line-heigh
 .float{position:fixed;left:14px;right:auto;bottom:14px;z-index:10;background:linear-gradient(90deg,#25D366,#00e676);color:#fff;text-decoration:none;padding:13px 18px;border-radius:999px;font-weight:900;box-shadow:0 0 20px #25D366}
 h2{font-family:'Orbitron';font-size:20px;color:#ffcc00;margin:6px 0 12px;text-shadow:0 0 15px #ff2d00}
 .badge{display:inline-block;background:#ffcc00;color:#000;font-size:11px;padding:4px 8px;border-radius:999px;font-weight:900}
-.bubble{position:fixed;z-index:9999;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(150,220,255,.5) 45%, rgba(0,150,255,.2) 70%, transparent);box-shadow:inset 0 0 12px #fff, 0 0 18px #00d5ff;animation:bubbleUp 1s ease-out forwards}
+.bubble-touch{position:fixed;z-index:9999;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(150,220,255,.5) 45%, rgba(0,150,255,.2) 70%, transparent);box-shadow:inset 0 0 12px #fff, 0 0 18px #00d5ff;animation:bubbleUp 1s ease-out forwards}
 @keyframes bubbleUp{0%{transform:translateY(0) scale(.4);opacity:1}100%{transform:translateY(-130px) scale(1.3);opacity:0}}
 .xmas{margin:10px 0 0;text-align:center;background:linear-gradient(90deg,#ff0000,#00e676,#ffcc00,#ff0000);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;font-size:15px;letter-spacing:1px;animation:xmasGlow 2s linear infinite}
 @keyframes xmasGlow{to{background-position:200% center}}
@@ -59,7 +67,14 @@ iframe[src*="netlify"],a[href*="netlify.com"],[class*="netlify-badge"],[id*="net
 </style>
 </head>
 <body oncontextmenu="return false">
-<canvas id="stars"></canvas>
+<div id="intro">
+<canvas id="introSnow"></canvas>
+<div class="logo">KUSHAN<br>STORE</div>
+<h1>Merry<br>Christmas</h1>
+<p>WISHING YOU EVERY MATCH BOOYAH DAY</p>
+<button id="skipBtn" onclick="hideIntro()">SKIP ✕</button>
+</div>
+<canvas id="bubbles"></canvas>
 <canvas id="snow"></canvas>
 <div class="wrap">
 <div class="topbar"><b>🔥 KUSHAN STORE</b><span class="live">● ONLINE</span></div>
@@ -141,21 +156,26 @@ iframe[src*="netlify"],a[href*="netlify.com"],[class*="netlify-badge"],[id*="net
 <a class="float" href="https://wa.me/94775604732">💬 Order</a>
 <script>
 function openPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+function hideIntro(){document.getElementById('intro').classList.add('hide')}
+setTimeout(hideIntro,7000);
 document.addEventListener('copy',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='c'||e.key==='u'||e.key==='s'))e.preventDefault();if(e.key==='F12')e.preventDefault()});
 setInterval(()=>{document.querySelectorAll('a,div,iframe,span').forEach(e=>{if(e.textContent.trim()==='Powered by Netlify'||e.textContent.includes('Powered by Netlify')){e.style.display='none';e.remove()}})},500);
-const c=document.getElementById('stars'),x=c.getContext('2d');let W,H,stars=[];
-function rs(){W=c.width=innerWidth;H=c.height=innerHeight;stars=[];for(let i=0;i<15;i++){stars.push({x:Math.random()*W,y:Math.random()*H,sp:Math.random()*1.5+1.5})}}rs();addEventListener('resize',rs);
-(function loop(){x.clearRect(0,0,W,H);x.font='18px Arial';stars.forEach(st=>{x.fillText('⭐️',st.x,st.y);st.y-=st.sp;if(st.y<-20){st.y=H+20;st.x=Math.random()*W}});requestAnimationFrame(loop)})();
 let actx=null;
 function popSound(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();let o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(500,actx.currentTime);o.frequency.exponentialRampToValueAtTime(1100,actx.currentTime+0.09);g.gain.setValueAtTime(0.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.15);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+0.15);}catch(e){}}
-function makeBubble(e){let bx=e.clientX||(e.touches&&e.touches[0].clientX);let by=e.clientY||(e.touches&&e.touches[0].clientY);let s=Math.random()*30+25;let b=document.createElement('div');b.className='bubble';b.style.left=(bx-s/2)+'px';b.style.top=(by-s/2)+'px';b.style.width=s+'px';b.style.height=s+'px';document.body.appendChild(b);popSound();setTimeout(()=>b.remove(),1000);}
+function makeBubble(e){let bx=e.clientX||(e.touches&&e.touches[0].clientX);let by=e.clientY||(e.touches&&e.touches[0].clientY);let s=Math.random()*30+25;let b=document.createElement('div');b.className='bubble-touch';b.style.left=(bx-s/2)+'px';b.style.top=(by-s/2)+'px';b.style.width=s+'px';b.style.height=s+'px';document.body.appendChild(b);popSound();setTimeout(()=>b.remove(),1000);}
 document.addEventListener('pointerdown',makeBubble);
+const bc=document.getElementById('bubbles'),bx2=bc.getContext('2d');let BW,BH,bubbles=[];
+function rsB(){BW=bc.width=innerWidth;BH=bc.height=innerHeight;bubbles=[];for(let i=0;i<28;i++){bubbles.push({x:Math.random()*BW,y:Math.random()*BH,r:Math.random()*14+6,s:Math.random()*2.2+1.4,wob:Math.random()*Math.PI*2,ws:Math.random()*0.03+0.01})}}rsB();addEventListener('resize',rsB);
+(function bubbleLoop(){bx2.clearRect(0,0,BW,BH);bubbles.forEach(b=>{let g=bx2.createRadialGradient(b.x-b.r*0.3,b.y-b.r*0.3,1,b.x,b.y,b.r);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(0.4,'rgba(150,220,255,.35)');g.addColorStop(1,'rgba(0,150,255,.05)');bx2.beginPath();bx2.arc(b.x,b.y,b.r,0,Math.PI*2);bx2.fillStyle=g;bx2.fill();bx2.strokeStyle='rgba(255,255,255,.5)';bx2.lineWidth=1;bx2.stroke();bx2.beginPath();bx2.arc(b.x-b.r*0.3,b.y-b.r*0.35,b.r*0.18,0,Math.PI*2);bx2.fillStyle='rgba(255,255,255,.9)';bx2.fill();b.y-=b.s;b.wob+=b.ws;b.x+=Math.sin(b.wob)*0.6;if(b.y<-30){b.y=BH+30;b.x=Math.random()*BW}});requestAnimationFrame(bubbleLoop)})();
 const sc=document.getElementById('snow'),sx=sc.getContext('2d');let SW,SH,flakes=[];
 const snowChars=['❄','❅','❆','❄','❅','❆'];
-function rsSnow(){SW=sc.width=innerWidth;SH=sc.height=innerHeight;flakes=[];for(let i=0;i<40;i++){flakes.push({x:Math.random()*SW,y:Math.random()*SH,size:Math.random()*14+16,s:Math.random()*1+0.6,sw:Math.random()*1.8+0.6,ph:Math.random()*Math.PI*2,rot:Math.random()*360,rs:Math.random()*1.5-0.75,ch:snowChars[Math.floor(Math.random()*snowChars.length)],op:1})}}rsSnow();addEventListener('resize',rsSnow);
-(function snowLoop(){sx.clearRect(0,0,SW,SH);flakes.forEach(f=>{sx.save();sx.translate(f.x,f.y);sx.rotate(f.rot*Math.PI/180);sx.globalAlpha=f.op;sx.font='bold '+f.size+'px Arial';sx.textAlign='center';sx.shadowColor='#fff';sx.shadowBlur=12;sx.fillStyle='#ffffff';sx.fillText(f.ch,0,0);sx.restore();f.y+=f.s;f.ph+=0.02;f.rot+=f.rs;f.x+=Math.sin(f.ph)*f.sw;if(f.y>SH+30){f.y=-30;f.x=Math.random()*SW}});requestAnimationFrame(snowLoop)})();
+function rsSnow(){SW=sc.width=innerWidth;SH=sc.height=innerHeight;flakes=[];for(let i=0;i<40;i++){flakes.push({x:Math.random()*SW,y:Math.random()*SH,size:Math.random()*14+16,s:Math.random()*2+1.8,sw:Math.random()*1.8+0.6,ph:Math.random()*Math.PI*2,rot:Math.random()*360,rs:Math.random()*2-1,ch:snowChars[Math.floor(Math.random()*snowChars.length)]})}}rsSnow();addEventListener('resize',rsSnow);
+(function snowLoop(){sx.clearRect(0,0,SW,SH);flakes.forEach(f=>{sx.save();sx.translate(f.x,f.y);sx.rotate(f.rot*Math.PI/180);sx.font='bold '+f.size+'px Arial';sx.textAlign='center';sx.shadowColor='#fff';sx.shadowBlur=12;sx.fillStyle='#fff';sx.fillText(f.ch,0,0);sx.restore();f.y+=f.s;f.ph+=0.02;f.rot+=f.rs;f.x+=Math.sin(f.ph)*f.sw;if(f.y>SH+30){f.y=-30;f.x=Math.random()*SW}});requestAnimationFrame(snowLoop)})();
+const ic=document.getElementById('introSnow'),ix=ic.getContext('2d');let IW,IH,iflakes=[];
+function rsIntro(){IW=ic.width=innerWidth;IH=ic.height=innerHeight;iflakes=[];for(let i=0;i<45;i++){iflakes.push({x:Math.random()*IW,y:Math.random()*IH,size:Math.random()*14+16,s:Math.random()*2.5+3.2,sw:Math.random()*1.5+0.5,ph:Math.random()*Math.PI*2,rot:Math.random()*360,rs:Math.random()*2-1,ch:snowChars[Math.floor(Math.random()*snowChars.length)]})}}rsIntro();addEventListener('resize',rsIntro);
+(function introLoop(){ix.clearRect(0,0,IW,IH);iflakes.forEach(f=>{ix.save();ix.translate(f.x,f.y);ix.rotate(f.rot*Math.PI/180);ix.font='bold '+f.size+'px Arial';ix.textAlign='center';ix.shadowColor='#fff';ix.shadowBlur=12;ix.fillStyle='#fff';ix.fillText(f.ch,0,0);ix.restore();f.y+=f.s;f.ph+=0.02;f.rot+=f.rs;f.x+=Math.sin(f.ph)*f.sw;if(f.y>IH+30){f.y=-30;f.x=Math.random()*IW}});requestAnimationFrame(introLoop)})();
 </script>
 </body>
 </html>
