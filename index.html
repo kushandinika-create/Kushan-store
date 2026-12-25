@@ -153,8 +153,9 @@ function popSound(){try{if(!actx)actx=new (window.AudioContext||window.webkitAud
 function makeBubble(e){let bx=e.clientX||(e.touches&&e.touches[0].clientX);let by=e.clientY||(e.touches&&e.touches[0].clientY);let s=Math.random()*30+25;let b=document.createElement('div');b.className='bubble';b.style.left=(bx-s/2)+'px';b.style.top=(by-s/2)+'px';b.style.width=s+'px';b.style.height=s+'px';document.body.appendChild(b);popSound();setTimeout(()=>b.remove(),1000);}
 document.addEventListener('pointerdown',makeBubble);
 const sc=document.getElementById('snow'),sx=sc.getContext('2d');let SW,SH,flakes=[];
-function rsSnow(){SW=sc.width=innerWidth;SH=sc.height=innerHeight;flakes=[];for(let i=0;i<80;i++){flakes.push({x:Math.random()*SW,y:Math.random()*SH,r:Math.random()*3+1.5,s:Math.random()*1.2+0.5,sw:Math.random()*1.5+0.5,ph:Math.random()*Math.PI*2})}}rsSnow();addEventListener('resize',rsSnow);
-(function snowLoop(){sx.clearRect(0,0,SW,SH);sx.fillStyle='rgba(255,255,255,.9)';sx.shadowColor='#fff';sx.shadowBlur=8;flakes.forEach(f=>{sx.beginPath();sx.arc(f.x,f.y,f.r,0,Math.PI*2);sx.fill();f.y+=f.s;f.ph+=0.02;f.x+=Math.sin(f.ph)*f.sw*0.5;if(f.y>SH+10){f.y=-10;f.x=Math.random()*SW}});requestAnimationFrame(snowLoop)})();
+const snowChars=['❄','❅','❆','❄','❅','❆'];
+function rsSnow(){SW=sc.width=innerWidth;SH=sc.height=innerHeight;flakes=[];for(let i=0;i<40;i++){flakes.push({x:Math.random()*SW,y:Math.random()*SH,size:Math.random()*14+16,s:Math.random()*1+0.6,sw:Math.random()*1.8+0.6,ph:Math.random()*Math.PI*2,rot:Math.random()*360,rs:Math.random()*1.5-0.75,ch:snowChars[Math.floor(Math.random()*snowChars.length)],op:1})}}rsSnow();addEventListener('resize',rsSnow);
+(function snowLoop(){sx.clearRect(0,0,SW,SH);flakes.forEach(f=>{sx.save();sx.translate(f.x,f.y);sx.rotate(f.rot*Math.PI/180);sx.globalAlpha=f.op;sx.font='bold '+f.size+'px Arial';sx.textAlign='center';sx.shadowColor='#fff';sx.shadowBlur=12;sx.fillStyle='#ffffff';sx.fillText(f.ch,0,0);sx.restore();f.y+=f.s;f.ph+=0.02;f.rot+=f.rs;f.x+=Math.sin(f.ph)*f.sw;if(f.y>SH+30){f.y=-30;f.x=Math.random()*SW}});requestAnimationFrame(snowLoop)})();
 </script>
 </body>
 </html>
